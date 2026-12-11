@@ -1,21 +1,29 @@
 # Render 部署配置（Blueprint）
-# 用法：把整个 party-invite 目录推到 GitHub，然后在 Render 里 New > Blueprint 选这个仓库
 #
-# 关键点：plan 必须是 starter 及以上，free 计划不支持持久磁盘，重启数据会丢
+# 用法：把整个 party-invite 目录推到 GitHub，然后 Render 控制台 New > Blueprint 选这个仓库
+#
+# ===== 免费版注意事项（当前配置针对免费版）=====
+# 1. plan: free 不支持持久磁盘（disk 段不能有，加了会部署失败）
+#    → 数据写在容器临时目录，**重新部署 / 实例重启会重置为示例数据**
+#    → 适合先让对方点链接试用；要长期用请升级 starter 并打开下面注释掉的 disk 段
+# 2. 免费实例 15 分钟无请求会休眠，对方点开链接需要等约 30 秒冷启动
+# 3. 休眠唤醒后数据会回到初始示例状态
 services:
   - type: web
     name: party-invite
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: starter          # free 计划不能挂磁盘；要长期用就别选 free
+    plan: free             # 免费版；长期用改 starter 并启用下方 disk
     region: singapore      # 离国内近，延迟低一些
     healthCheckPath: /api/state
     envVars:
       - key: TZ
         value: Asia/Shanghai
       - key: DATA_DIR
-        value: /data
-    disk:
-      name: party-data
-      mountPath: /data     # 和 DATA_DIR 保持一致
-      sizeGB: 1            # data.json 只有几十 KB，1G 足够
+        value: /app/data     # 免费版：容器内临时目录，重启即重置
+    # ---- 升级到 starter 后，改成下面这段以启用持久化 ----
+    #    并把上面的 DATA_DIR 改成 /data
+    # disk:
+    #   name: party-data
+    #   mountPath: /data
+    #   sizeGB: 1

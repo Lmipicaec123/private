@@ -14,11 +14,12 @@ WORKDIR /app
 COPY server.js ./
 COPY public ./public
 
-# 数据目录：云平台把持久卷挂到这里，重启/发版数据才不会丢
+# 数据目录：云平台把持久卷挂到这里，重启/发版数据才不会丢。
+# 注意用 ENV 的默认值形式，让平台注入的 DATA_DIR 能覆盖它（免费版没用持久卷，会指向别处）
 ENV DATA_DIR=/data
-RUN mkdir -p /data
+RUN mkdir -p /data /app/data
 
-# 用非 root 用户跑，且要能写 /data
+# 用非 root 用户跑，两个可能的数据目录都给它写权限
 RUN addgroup -S app && adduser -S app -G app && \
     chown -R app:app /data /app
 USER app
