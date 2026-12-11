@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>聚会邀请提报 · 多候选协商</title>
+<link rel="stylesheet" href="./style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">🤝</div>
+      <div class="brand-text">
+        <h1 id="partyName">聚会邀请提报</h1>
+        <p id="brandSub">多给几个选项，来回拉扯到谈成</p>
+      </div>
+    </div>
+    <div class="role-chip" id="roleChip" title="当前身份">
+      <span class="dot"></span><span id="roleLabel">加载中</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="identity-strip" id="identityStrip"></section>
+
+  <section class="card role-switch" id="roleSwitch" hidden>
+    <span class="rs-label">演示模式 · 切换身份试试：</span>
+    <button data-role="organizer">🧑‍💼 组织者</button>
+    <button data-role="person">📮 被邀请人</button>
+    <button data-role="guest">👀 只读看板</button>
+  </section>
+
+  <!-- 需要你行动 -->
+  <section class="card action-banner" id="personBanner" hidden>
+    <div class="pb-left">
+      <div class="pb-icon">📮</div>
+      <div>
+        <h3>有 <span id="pendingCount">0</span> 场聚会等你表态</h3>
+        <p>在候选里挑一个时间、一个地点；不满意就打回去提异议，谈拢为止。</p>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="scrollToInbox">去处理</button>
+  </section>
+
+  <section class="card action-banner banner-org" id="orgBanner" hidden>
+    <div class="pb-left">
+      <div class="pb-icon">🔄</div>
+      <div>
+        <h3>有 <span id="ballCount">0</span> 场被 TA 打回了</h3>
+        <p>看看异议是什么，换一批候选再发回去。</p>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="scrollToBall">处理分歧</button>
+  </section>
+
+  <!-- 统计 -->
+  <section class="stats-grid">
+    <div class="stat-card stat-main">
+      <div class="stat-label">谈成率</div>
+      <div class="stat-value"><span id="rateValue">0</span><span class="unit">%</span></div>
+      <div class="stat-sub" id="rateSub">已敲定 0 场</div>
+      <div class="donut-wrap">
+        <svg viewBox="0 0 120 120" class="donut" aria-hidden="true">
+          <circle cx="60" cy="60" r="48" class="donut-track" />
+          <circle cx="60" cy="60" r="48" class="donut-fill" id="donutFill" />
+        </svg>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">已敲定</div>
+      <div class="stat-value c-green"><span id="stAgreed">0</span></div>
+      <div class="stat-sub">谈成并定了时间地点</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">拉扯中</div>
+      <div class="stat-value c-amber"><span id="stNegotiating">0</span></div>
+      <div class="stat-sub">还在来回改</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">整场推脱</div>
+      <div class="stat-value c-red"><span id="stDeclined">0</span></div>
+      <div class="stat-sub">直接不来的次数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">平均谈成轮次</div>
+      <div class="stat-value c-blue"><span id="avgRounds">0</span><span class="unit">轮</span></div>
+      <div class="stat-sub" id="roundsSub">还没有谈成的</div>
+    </div>
+  </section>
+
+  <!-- 图表 -->
+  <section class="viz-grid">
+    <div class="card chart-card">
+      <div class="card-head">
+        <h2>不痛快的理由排行榜</h2>
+        <p>整场推脱 + 各项异议，看看卡在哪儿</p>
+      </div>
+      <div id="reasonChart" class="reason-chart"></div>
+    </div>
+    <div class="card chart-card">
+      <div class="card-head">
+        <h2>近 6 个月状态分布</h2>
+        <p>按敲定/发起时间归月</p>
+      </div>
+      <div id="monthChart" class="month-chart"></div>
+      <div class="legend">
+        <span><i class="lg lg-green"></i>已敲定</span>
+        <span><i class="lg lg-amber"></i>拉扯中</span>
+        <span><i class="lg lg-red"></i>推脱</span>
+        <span><i class="lg lg-blue"></i>待回复</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主区 -->
+  <section class="main-grid">
+
+    <!-- 发起 / 改组表单 -->
+    <div class="card form-card" id="organizerCard" hidden>
+      <div class="card-head">
+        <h2 id="formTitle">发起一场新聚会</h2>
+        <p id="formSub">多给几个候选，TA 好挑</p>
+      </div>
+      <form id="inviteForm" class="form">
+        <label class="field">
+          <span>聚会主题 <em>*</em></span>
+          <input name="title" placeholder="比如：周五下班撸串" maxlength="40" required />
+        </label>
+        <label class="field">
+          <span>备注</span>
+          <input name="note" placeholder="比如：就咱们几个，别推了" maxlength="80" />
+        </label>
+
+        <div class="opt-group">
+          <div class="og-head">
+            <span>🕒 时间候选 <em>*</em></span>
+            <button type="button" class="mini-add" id="addTime">＋ 再加一个</button>
+          </div>
+          <div id="timeRows" class="opt-rows"></div>
+        </div>
+
+        <div class="opt-group">
+          <div class="og-head">
+            <span>📍 地点候选 <em>*</em></span>
+            <button type="button" class="mini-add" id="addPlace">＋ 再加一个</button>
+          </div>
+          <div id="placeRows" class="opt-rows"></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submitBtn">发出邀请</button>
+          <button type="button" class="btn btn-ghost" id="resetForm" hidden>取消</button>
+        </div>
+        <p class="form-hint" id="formHint"></p>
+      </form>
+    </div>
+
+    <!-- 邀请列表 -->
+    <div class="card list-card">
+      <div class="card-head list-head">
+        <div>
+          <h2 id="listTitle">邀请记录</h2>
+          <p id="listSub">每一条都带着来回拉扯的完整记录</p>
+        </div>
+        <div class="filters" id="filters">
+          <button class="chip active" data-filter="all">全部</button>
+          <button class="chip" data-filter="pending">待表态</button>
+          <button class="chip" data-filter="negotiating">拉扯中</button>
+          <button class="chip" data-filter="agreed">已敲定</button>
+          <button class="chip" data-filter="declined">已推脱</button>
+        </div>
+      </div>
+      <div id="eventList" class="event-list"></div>
+    </div>
+  </section>
+
+  <!-- 理由墙 -->
+  <section class="card wall-card">
+    <div class="card-head">
+      <h2>「不痛快」语录墙</h2>
+      <p>TA 说过的每句话，原文都留着</p>
+    </div>
+    <div id="reasonWall" class="reason-wall"></div>
+  </section>
+</main>
+
+<section class="container">
+  <details class="card share-card" id="shareCard">
+    <summary>
+      <span class="share-title">🔗 分享链接</span>
+      <span class="share-sub">把链接发给 TA，TA 点开就能挑/打回</span>
+    </summary>
+    <div class="share-body">
+      <div class="share-row">
+        <label>TA 的审批链接</label>
+        <div class="copy-line">
+          <input readonly id="personLink" />
+          <button class="btn btn-sm btn-primary" data-copy="personLink">复制</button>
+        </div>
+      </div>
+      <div class="share-row" id="orgLinkRow">
+        <label>我的管理链接（别外发）</label>
+        <div class="copy-line">
+          <input readonly id="orgLink" />
+          <button class="btn btn-sm btn-ghost" data-copy="orgLink">复制</button>
+        </div>
+      </div>
+      <div class="share-row">
+        <label>只读看板链接（可发群里围观）</label>
+        <div class="copy-line">
+          <input readonly id="guestLink" />
+          <button class="btn btn-sm btn-ghost" data-copy="guestLink">复制</button>
+        </div>
+      </div>
+      <p class="share-tip">
+        局域网内手机访问需与电脑同一 WiFi；要公网链接，把整个 party-invite 文件夹部署到支持 Node 的托管上即可。
+      </p>
+    </div>
+  </details>
+</section>
+
+<!-- ===================== 协商弹窗 ===================== -->
+<div class="modal-mask" id="modalMask" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalTitle">挑一下时间地点</h3>
+        <p class="modal-sub" id="modalSub"></p>
+      </div>
+      <button class="icon-btn" id="modalClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <p class="modal-err" id="modalErr" hidden></p>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="modalCancel">取消</button>
+      <button class="btn btn-primary" id="modalSubmit">提交</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+{
+  "version": 2,
+  "config": {
+    "partyName": "我们的聚会",
+    "organizerName": "我",
+    "personName": "老王",
+    "personTitle": "被邀请人",
+    "reasons": [
+      "加班",
+      "家里有事",
+      "身体不舒服",
+      "已有其他安排",
+      "出差 / 不在本地",
+      "太累了想休息",
+      "临时变卦",
+      "其他"
+    ],
+    "organizerToken": "org_f4d5eeae6b",
+    "personToken": "per_c0bff6ab65"
+  },
+  "events": [
+    {
+      "id": "ev_demo1",
+      "title": "周五下班小聚 · 烧烤",
+      "note": "就咱们几个老熟人，撸串喝茶",
+      "status": "agreed",
+      "options": [
+        {
+          "id": "t1",
+          "dim": "time",
+          "date": "2026-11-20",
+          "time": "19:00",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "t2",
+          "dim": "time",
+          "date": "2026-11-21",
+          "time": "18:30",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "p1",
+          "dim": "place",
+          "label": "望京 · 老街烧烤",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "p2",
+          "dim": "place",
+          "label": "五道口 · 聚点",
+          "addedBy": "organizer",
+          "byPerson": false
+        }
+      ],
+      "selection": {
+        "time": "t1",
+        "place": "p1"
+      },
+      "final": {
+        "time": "t1",
+        "place": "p1",
+        "agreedAt": "2026-12-11T02:50:01.614Z"
+      },
+      "objections": [],
+      "log": [
+        {
+          "round": 1,
+          "by": "organizer",
+          "type": "propose",
+          "text": "发出邀请，给了 2 个时间、2 个地点可选",
+          "at": "2026-12-11T02:50:01.614Z"
+        },
+        {
+          "round": 1,
+          "by": "person",
+          "type": "agree",
+          "text": "挑定了：周五 19:00 · 望京老街烧烤",
+          "at": "2026-12-11T02:50:01.614Z"
+        }
+      ],
+      "lastMove": "person",
+      "rounds": 1,
+      "reason": "",
+      "reasonNote": "",
+      "createdAt": "2026-12-11T02:50:01.614Z"
+    },
+    {
+      "id": "ev_demo2",
+      "title": "周末爬山 + 野餐",
+      "note": "天气预报说晴，带好水",
+      "status": "declined",
+      "options": [
+        {
+          "id": "t1",
+          "dim": "time",
+          "date": "2026-11-27",
+          "time": "09:30",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "p1",
+          "dim": "place",
+          "label": "香山北门集合",
+          "addedBy": "organizer",
+          "byPerson": false
+        }
+      ],
+      "selection": {
+        "time": "",
+        "place": ""
+      },
+      "final": null,
+      "objections": [],
+      "log": [
+        {
+          "round": 1,
+          "by": "organizer",
+          "type": "propose",
+          "text": "发出邀请",
+          "at": "2026-12-11T02:50:01.614Z"
+        },
+        {
+          "round": 2,
+          "by": "person",
+          "type": "decline",
+          "text": "整场推脱：加班 —— 季度模型要交付，周末得蹲公司",
+          "at": "2026-12-11T02:50:01.614Z"
+        }
+      ],
+      "lastMove": "person",
+      "rounds": 2,
+      "reason": "加班",
+      "reasonNote": "季度模型要交付，周末得蹲公司",
+      "createdAt": "2026-12-11T02:50:01.615Z"
+    },
+    {
+      "id": "ev_demo3",
+      "title": "生日饭局 · 江浙菜",
+      "note": "提前订了包间，别迟到",
+      "status": "negotiating",
+      "options": [
+        {
+          "id": "t1",
+          "dim": "time",
+          "date": "2026-12-04",
+          "time": "18:30",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "t2",
+          "dim": "time",
+          "date": "2026-12-06",
+          "time": "19:00",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "t3",
+          "dim": "time",
+          "date": "2026-12-07",
+          "time": "12:00",
+          "addedBy": "person",
+          "byPerson": true
+        },
+        {
+          "id": "p1",
+          "dim": "place",
+          "label": "国贸 · 苏浙汇",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "p2",
+          "dim": "place",
+          "label": "朝阳大悦城 · 外婆家",
+          "addedBy": "organizer",
+          "byPerson": false
+        }
+      ],
+      "selection": {
+        "time": "t2",
+        "place": ""
+      },
+      "final": null,
+      "objections": [
+        {
+          "dim": "place",
+          "oid": "p1",
+          "reason": "离家太远",
+          "target": "国贸 · 苏浙汇",
+          "note": "国贸太远，带娃不方便",
+          "round": 2,
+          "by": "person",
+          "at": "2026-12-11T02:50:01.615Z",
+          "resolved": false
+        }
+      ],
+      "log": [
+        {
+          "round": 1,
+          "by": "organizer",
+          "type": "propose",
+          "text": "发出邀请：2 个时间、2 个地点",
+          "at": "2026-12-11T02:50:01.615Z"
+        },
+        {
+          "round": 2,
+          "by": "person",
+          "type": "pick",
+          "text": "认可时间：07-XX 19:00",
+          "at": "2026-12-11T02:50:01.615Z"
+        },
+        {
+          "round": 2,
+          "by": "person",
+          "type": "object",
+          "text": "对地点提异议：离家太远 —— 国贸太远，带娃不方便",
+          "at": "2026-12-11T02:50:01.615Z"
+        },
+        {
+          "round": 3,
+          "by": "organizer",
+          "type": "repropose",
+          "text": "补了 1 个新地点候选，重新发回",
+          "at": "2026-12-11T02:50:01.615Z"
+        }
+      ],
+      "lastMove": "organizer",
+      "rounds": 3,
+      "reason": "",
+      "reasonNote": "",
+      "createdAt": "2026-12-11T02:50:01.615Z"
+    },
+    {
+      "id": "ev_demo4",
+      "title": "周四晚 · 桌游局",
+      "note": "新买的《阿瓦隆》，人齐就开",
+      "status": "pending",
+      "options": [
+        {
+          "id": "t1",
+          "dim": "time",
+          "date": "2026-12-14",
+          "time": "20:00",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "t2",
+          "dim": "time",
+          "date": "2026-12-15",
+          "time": "19:30",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "p1",
+          "dim": "place",
+          "label": "五道口 · 卡牌屋",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "p2",
+          "dim": "place",
+          "label": "中关村 · 桌游吧",
+          "addedBy": "organizer",
+          "byPerson": false
+        }
+      ],
+      "selection": {
+        "time": "",
+        "place": ""
+      },
+      "final": null,
+      "objections": [],
+      "log": [
+        {
+          "round": 1,
+          "by": "organizer",
+          "type": "propose",
+          "text": "发出邀请：2 个时间、2 个地点",
+          "at": "2026-12-11T02:50:01.615Z"
+        }
+      ],
+      "lastMove": "organizer",
+      "rounds": 1,
+      "reason": "",
+      "reasonNote": "",
+      "createdAt": "2026-12-11T02:50:01.615Z"
+    },
+    {
+      "id": "ev_demo5",
+      "title": "月底聚餐 · 火锅",
+      "note": "老规矩，AA",
+      "status": "pending",
+      "options": [
+        {
+          "id": "t1",
+          "dim": "time",
+          "date": "2026-12-23",
+          "time": "18:00",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "t2",
+          "dim": "time",
+          "date": "2026-12-24",
+          "time": "18:30",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "p1",
+          "dim": "place",
+          "label": "三里屯 · 大队长火锅",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "p2",
+          "dim": "place",
+          "label": "西单 · 巴奴毛肚",
+          "addedBy": "organizer",
+          "byPerson": false
+        }
+      ],
+      "selection": {
+        "time": "",
+        "place": ""
+      },
+      "final": null,
+      "objections": [],
+      "log": [
+        {
+          "round": 1,
+          "by": "organizer",
+          "type": "propose",
+          "text": "发出邀请：2 个时间、2 个地点",
+          "at": "2026-12-11T02:50:01.615Z"
+        }
+      ],
+      "lastMove": "organizer",
+      "rounds": 1,
+      "reason": "",
+      "reasonNote": "",
+      "createdAt": "2026-12-11T02:50:01.615Z"
+    },
+    {
+      "id": "ev_demo6",
+      "title": "国庆后 · 涮肉",
+      "note": "降温了，吃点热的",
+      "status": "agreed",
+      "options": [
+        {
+          "id": "t1",
+          "dim": "time",
+          "date": "2026-10-10",
+          "time": "18:30",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "p1",
+          "dim": "place",
+          "label": "牛街 · 聚宝源",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "p2",
+          "dim": "place",
+          "label": "南锣鼓巷 · 老满",
+          "addedBy": "organizer",
+          "byPerson": false
+        }
+      ],
+      "selection": {
+        "time": "t1",
+        "place": "p1"
+      },
+      "final": {
+        "time": "t1",
+        "place": "p1",
+        "agreedAt": "2026-12-11T02:50:01.615Z"
+      },
+      "objections": [],
+      "log": [
+        {
+          "round": 1,
+          "by": "organizer",
+          "type": "propose",
+          "text": "发出邀请",
+          "at": "2026-12-11T02:50:01.615Z"
+        },
+        {
+          "round": 1,
+          "by": "person",
+          "type": "agree",
+          "text": "挑定了：牛街聚宝源",
+          "at": "2026-12-11T02:50:01.615Z"
+        }
+      ],
+      "lastMove": "person",
+      "rounds": 1,
+      "reason": "",
+      "reasonNote": "",
+      "createdAt": "2026-12-11T02:50:01.615Z"
+    },
+    {
+      "id": "ev_demo7",
+      "title": "中秋 · 家里做饭",
+      "note": "我下厨，你带酒",
+      "status": "declined",
+      "options": [
+        {
+          "id": "t1",
+          "dim": "time",
+          "date": "2026-09-18",
+          "time": "17:00",
+          "addedBy": "organizer",
+          "byPerson": false
+        },
+        {
+          "id": "p1",
+          "dim": "place",
+          "label": "我家",
+          "addedBy": "organizer",
+          "byPerson": false
+        }
+      ],
+      "selection": {
+        "time": "",
+        "place": ""
+      },
+      "final": null,
+      "objections": [],
+      "log": [
+        {
+          "round": 1,
+          "by": "organizer",
+          "type": "propose",
+          "text": "发出邀请",
+          "at": "2026-12-11T02:50:01.615Z"
+        },
+        {
+          "round": 2,
+          "by": "person",
+          "type": "decline",
+          "text": "整场推脱：已有其他安排 —— 要回老家过节",
+          "at": "2026-12-11T02:50:01.615Z"
+        }
+      ],
+      "lastMove": "person",
+      "rounds": 2,
+      "reason": "已有其他安排",
+      "reasonNote": "要回老家过节",
+      "createdAt": "2026-12-11T02:50:01.615Z"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-11T02:50:01.615Z",
+    "updatedAt": "2026-12-11T02:50:01.616Z"
+  }
+}

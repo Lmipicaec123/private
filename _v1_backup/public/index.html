@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>聚会邀请提报</title>
+<link rel="stylesheet" href="./style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎉</text></svg>" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">🎉</div>
+      <div class="brand-text">
+        <h1 id="partyName">聚会邀请提报</h1>
+        <p id="brandSub">把「来不来」变成一张能看懂的报表</p>
+      </div>
+    </div>
+    <div class="role-chip" id="roleChip" title="当前身份">
+      <span class="dot"></span><span id="roleLabel">加载中</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- 身份说明条 -->
+  <section class="identity-strip" id="identityStrip"></section>
+
+  <!-- 本地演示模式的身份切换 -->
+  <section class="card role-switch" id="roleSwitch" hidden>
+    <span class="rs-label">演示模式 · 切换身份试试：</span>
+    <button data-role="organizer">🧑‍💼 组织者</button>
+    <button data-role="person">📮 被邀请人</button>
+    <button data-role="guest">👀 只读看板</button>
+  </section>
+
+  <!-- 被邀请人：待审批提醒 -->
+  <section class="card pending-banner" id="personBanner" hidden>
+    <div class="pb-left">
+      <div class="pb-icon">📮</div>
+      <div>
+        <h3>你有 <span id="pendingCount">0</span> 场聚会等着回话</h3>
+        <p>点一下「同意」「有事推脱」或「要求改期」，对方立马就能看到。</p>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="scrollToInbox">去回话</button>
+  </section>
+
+  <!-- 数据总览 -->
+  <section class="stats-grid">
+    <div class="stat-card stat-main">
+      <div class="stat-label">出席率</div>
+      <div class="stat-value"><span id="rateValue">0</span><span class="unit">%</span></div>
+      <div class="stat-sub" id="rateSub">已回复 0 场</div>
+      <div class="donut-wrap">
+        <svg viewBox="0 0 120 120" class="donut" aria-hidden="true">
+          <circle cx="60" cy="60" r="48" class="donut-track" />
+          <circle cx="60" cy="60" r="48" class="donut-fill" id="donutFill" />
+        </svg>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">已同意</div>
+      <div class="stat-value c-green"><span id="stAccepted">0</span></div>
+      <div class="stat-sub">真心到场的次数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">有事推脱</div>
+      <div class="stat-value c-red"><span id="stDeclined">0</span></div>
+      <div class="stat-sub">给过理由的次数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">要求改期</div>
+      <div class="stat-value c-amber"><span id="stRescheduled">0</span></div>
+      <div class="stat-sub">想换个时间地点</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">待回复</div>
+      <div class="stat-value c-blue"><span id="stPending">0</span></div>
+      <div class="stat-sub">还挂着没动静</div>
+    </div>
+  </section>
+
+  <!-- 可视化 -->
+  <section class="viz-grid">
+    <div class="card chart-card">
+      <div class="card-head">
+        <h2>推脱理由排行榜</h2>
+        <p>每次「有事」都留了底，看看 TOP 理由是什么</p>
+      </div>
+      <div id="reasonChart" class="reason-chart"></div>
+    </div>
+    <div class="card chart-card">
+      <div class="card-head">
+        <h2>近 6 个月出勤趋势</h2>
+        <p>按聚会日期归月，堆叠看每月结果</p>
+      </div>
+      <div id="monthChart" class="month-chart"></div>
+      <div class="legend">
+        <span><i class="lg lg-green"></i>同意</span>
+        <span><i class="lg lg-red"></i>推脱</span>
+        <span><i class="lg lg-amber"></i>改期</span>
+        <span><i class="lg lg-blue"></i>待回</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主区域 -->
+  <section class="main-grid">
+
+    <!-- 组织者表单 -->
+    <div class="card form-card" id="organizerCard" hidden>
+      <div class="card-head">
+        <h2 id="formTitle">发起一场新聚会</h2>
+        <p>填好时间地点发出去，就等 <b id="formPersonName">TA</b> 审批了</p>
+      </div>
+      <form id="inviteForm" class="form">
+        <label class="field">
+          <span>聚会主题 <em>*</em></span>
+          <input name="title" placeholder="比如：周五下班撸串" maxlength="40" required />
+        </label>
+        <div class="row2">
+          <label class="field">
+            <span>日期 <em>*</em></span>
+            <input type="date" name="date" required />
+          </label>
+          <label class="field">
+            <span>时间 <em>*</em></span>
+            <input type="time" name="time" value="19:00" required />
+          </label>
+        </div>
+        <label class="field">
+          <span>地点 <em>*</em></span>
+          <input name="place" placeholder="比如：望京 · 老街烧烤" maxlength="60" required />
+        </label>
+        <label class="field">
+          <span>备注</span>
+          <textarea name="note" rows="2" placeholder="想说的话，比如「就咱们几个，别推了」" maxlength="200"></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submitBtn">发出邀请</button>
+          <button type="button" class="btn btn-ghost" id="resetForm" hidden>取消编辑</button>
+        </div>
+        <p class="form-hint" id="formHint"></p>
+      </form>
+    </div>
+
+    <!-- 邀请列表 -->
+    <div class="card list-card">
+      <div class="card-head list-head">
+        <div>
+          <h2 id="listTitle">邀请记录</h2>
+          <p id="listSub">每一条都带着 TA 的回复</p>
+        </div>
+        <div class="filters" id="filters">
+          <button class="chip active" data-filter="all">全部</button>
+          <button class="chip" data-filter="pending">待回复</button>
+          <button class="chip" data-filter="accepted">已同意</button>
+          <button class="chip" data-filter="declined">已推脱</button>
+          <button class="chip" data-filter="rescheduled">待改期</button>
+        </div>
+      </div>
+      <div id="eventList" class="event-list"></div>
+    </div>
+  </section>
+
+  <!-- 私密理由墙 -->
+  <section class="card wall-card">
+    <div class="card-head">
+      <h2>「有事」理由墙</h2>
+      <p>TA 写下的每一句推脱，都记在这儿</p>
+    </div>
+    <div id="reasonWall" class="reason-wall"></div>
+  </section>
+</main>
+
+<!-- 分享链接面板 -->
+<section class="container">
+  <details class="card share-card" id="shareCard">
+    <summary>
+      <span class="share-title">🔗 分享链接</span>
+      <span class="share-sub">把链接发给 TA，TA 点开就能审批</span>
+    </summary>
+    <div class="share-body">
+      <div class="share-row">
+        <label>TA 的审批链接</label>
+        <div class="copy-line">
+          <input readonly id="personLink" />
+          <button class="btn btn-sm btn-primary" data-copy="personLink">复制</button>
+        </div>
+      </div>
+      <div class="share-row" id="orgLinkRow">
+        <label>我的管理链接（别外发）</label>
+        <div class="copy-line">
+          <input readonly id="orgLink" />
+          <button class="btn btn-sm btn-ghost" data-copy="orgLink">复制</button>
+        </div>
+      </div>
+      <div class="share-row">
+        <label>只读看板链接（可发群里围观）</label>
+        <div class="copy-line">
+          <input readonly id="guestLink" />
+          <button class="btn btn-sm btn-ghost" data-copy="guestLink">复制</button>
+        </div>
+      </div>
+      <p class="share-tip">
+        局域网内手机访问需与电脑同一 WiFi；若要用公网链接，把这个文件夹整体部署到任意静态/Node 托管即可，数据跟着 data.json 走。
+      </p>
+    </div>
+  </details>
+</section>
+
+<!-- 审批弹窗 -->
+<div class="modal-mask" id="modalMask" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>回复这场聚会</h3>
+      <button class="icon-btn" id="modalClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="ev-summary" id="modalSummary"></div>
+
+      <div class="seg" id="statusSeg">
+        <button data-s="accepted" class="seg-btn">✅ 同意</button>
+        <button data-s="declined" class="seg-btn">🙅 有事推脱</button>
+        <button data-s="rescheduled" class="seg-btn">🔁 要求改期</button>
+      </div>
+
+      <div id="reasonBlock" class="reason-block" hidden>
+        <label class="field">
+          <span>是什么事？<em>*</em></span>
+          <div class="reason-chips" id="reasonChips"></div>
+          <input id="reasonInput" placeholder="或自己写一个理由" maxlength="20" />
+        </label>
+        <label class="field">
+          <span>补充说明</span>
+          <textarea id="reasonNote" rows="2" placeholder="比如：这周要赶项目，实在走不开" maxlength="120"></textarea>
+        </label>
+      </div>
+
+      <div id="proposeBlock" hidden>
+        <div class="row2">
+          <label class="field">
+            <span>改到哪天</span>
+            <input type="date" id="propDate" />
+          </label>
+          <label class="field">
+            <span>改到几点</span>
+            <input type="time" id="propTime" />
+          </label>
+        </div>
+        <label class="field">
+          <span>改到哪儿</span>
+          <input id="propPlace" placeholder="比如：换到公司楼下那家" maxlength="60" />
+        </label>
+        <p class="hint">至少填一项，对方才知道该改成什么。</p>
+      </div>
+
+      <p class="modal-err" id="modalErr"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="modalCancel">取消</button>
+      <button class="btn btn-primary" id="modalSubmit">提交回复</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="./app.js"></script>
+</body>
+</html>

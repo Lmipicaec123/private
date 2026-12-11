@@ -1,0 +1,17 @@
+# 本地验证容器能否正常跑（可选，不影响云部署）
+#   docker compose up --build
+# 然后访问 http://localhost:4173/
+services:
+  party-invite:
+    build: .
+    image: party-invite:2
+    container_name: party-invite
+    ports:
+      - "4173:4173"
+    environment:
+      TZ: Asia/Shanghai
+      DATA_DIR: /data
+    volumes:
+      # 把数据落到宿主机 ./docker-data，删容器也不丢
+      - ./docker-data:/data
+    restart: unless-stopped

@@ -1,0 +1,21 @@
+# 数据和备份不进镜像：容器里的数据应该来自挂载卷，而不是构建时的快照
+data.json
+data.json.tmp
+.shots/
+_v1_backup/
+
+# 文档和开发期杂物
+README.md
+*.md
+.git/
+.gitignore
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# 部署配置文件本身不进运行镜像
+render.yaml
+railway.json
+fly.toml
+docker-compose.yml

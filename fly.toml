@@ -1,0 +1,37 @@
+# Fly.io 部署配置
+# 用法：fly launch --no-deploy  然后  fly volumes create party_data --size 1
+#       最后  fly deploy
+#
+# 注意：volumes 段里的 source 名字要和 fly volumes create 创建出来的卷名一致
+app = "party-invite"
+primary_region = "hkg"   # 香港，国内访问相对快
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "4173"
+  TZ = "Asia/Shanghai"
+  DATA_DIR = "/data"
+
+[[mounts]]
+  source = "party_data"
+  destination = "/data"   # 持久卷挂到 DATA_DIR
+
+[http_service]
+  internal_port = 4173
+  force_https = true
+  auto_start_machines = true       # 有请求时自动唤醒
+  auto_stop_machines = "suspend"   # 没人访问时挂起省钱（"suspend" 会保留内存状态，唤醒快）
+  min_machines_running = 1         # 最小 1 台常驻，避免对方点链接时冷启动等太久
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/api/state"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

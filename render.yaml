@@ -1,0 +1,21 @@
+# Render 部署配置（Blueprint）
+# 用法：把整个 party-invite 目录推到 GitHub，然后在 Render 里 New > Blueprint 选这个仓库
+#
+# 关键点：plan 必须是 starter 及以上，free 计划不支持持久磁盘，重启数据会丢
+services:
+  - type: web
+    name: party-invite
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter          # free 计划不能挂磁盘；要长期用就别选 free
+    region: singapore      # 离国内近，延迟低一些
+    healthCheckPath: /api/state
+    envVars:
+      - key: TZ
+        value: Asia/Shanghai
+      - key: DATA_DIR
+        value: /data
+    disk:
+      name: party-data
+      mountPath: /data     # 和 DATA_DIR 保持一致
+      sizeGB: 1            # data.json 只有几十 KB，1G 足够
