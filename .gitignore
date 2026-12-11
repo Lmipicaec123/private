@@ -1,0 +1,16 @@
+# 本地数据：里面存着 organizer 令牌和真实邀请记录，绝对不能推到公开仓库
+data.json
+data.json.tmp
+
+# 验证阶段的截图与备份
+.shots/
+_v1_backup/
+
+# 本地容器数据卷
+docker-data/
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
